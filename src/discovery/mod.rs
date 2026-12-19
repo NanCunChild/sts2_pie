@@ -24,10 +24,12 @@ pub enum SaveSource {
     WindowsSteamCloud,
     MacNative, 
     MacSteamCloud,   // macOS Steam 云存档
+    LinuxSteamCloud,
     ProtonOfficial,
     ProtonPirated,
     Wine,            // 用于 Linux 的 Wine 和 macOS 的 CrossOver/Whisky
     GoldbergEmu,
+    OnlineFix,       // OnlineFix 的 Steam 云存档模拟
     Custom,
 }
 
@@ -38,10 +40,12 @@ impl SaveSource {
             SaveSource::WindowsSteamCloud => "Windows Steam 云存档",
             SaveSource::MacNative => "macOS 原生",
             SaveSource::MacSteamCloud => "macOS Steam 云存档",
+            SaveSource::LinuxSteamCloud => "Linux Steam 云存档",
             SaveSource::ProtonOfficial => "Proton (正版)",
             SaveSource::ProtonPirated => "Proton (盗版?)",
             SaveSource::Wine => "Wine / CrossOver",
             SaveSource::GoldbergEmu => "Goldberg (Steam 模拟)",
+            SaveSource::OnlineFix => "OnlineFix (Steam 云模拟)",
             SaveSource::Custom => "自定义配置路径",
         }
     }
@@ -127,6 +131,10 @@ fn build_patterns() -> Vec<(String, SaveSource)> {
             "C:/Program Files (x86)/Steam/userdata/*/2868840/remote/profile*/saves/current_run*.save".to_string(),
             SaveSource::WindowsSteamCloud,
         ));
+        patterns.push((
+            "C:/Users/Public/Documents/OnlineFix/2868840/Saves/profile*/saves/current_run*.save".to_string(),
+            SaveSource::OnlineFix,
+        ));
     }
 
     // =============== macOS 平台 ===============
@@ -162,8 +170,14 @@ fn build_patterns() -> Vec<(String, SaveSource)> {
     {
         let home = &home_str;
 
+        // Steam 云存档（原生 Linux Steam 客户端；Proton 游戏的云存档也在这里，而不是 pfx 内）
         patterns.push((
-            format!("{home}/.local/share/Steam/steamapps/compatdata/2868840/pfx/drive_c/users/steamuser/AppData/Roaming/SlayTheSpire 2/steam/*/profile*/saves/current_run*.save"),
+            format!("{home}/.local/share/Steam/userdata/*/2868840/remote/profile*/saves/current_run*.save"),
+            SaveSource::LinuxSteamCloud,
+        ));
+
+        patterns.push((
+            format!("{home}/.local/share/Steam/steamapps/compatdata/2868840/pfx/drive_c/users/steamuser/AppData/Roaming/SlayTheSpire2/steam/*/profile*/saves/current_run*.save"),
             SaveSource::ProtonOfficial,
         ));
         patterns.push((
@@ -185,6 +199,18 @@ fn build_patterns() -> Vec<(String, SaveSource)> {
         patterns.push((
             format!("{home}/.wine/drive_c/users/*/AppData/Roaming/GSE Saves/2868840/remote/profile*/saves/current_run*.save"),
             SaveSource::GoldbergEmu,
+        ));
+        patterns.push((
+            format!("{home}/.local/share/Steam/steamapps/compatdata/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/pfx/drive_c/users/Public/Documents/OnlineFix/2868840/Saves/profile*/saves/current_run*.save"),
+            SaveSource::OnlineFix,
+        ));
+        patterns.push((
+            format!("{home}/.local/share/Steam/steamapps/compatdata/2868840/pfx/drive_c/users/Public/Documents/OnlineFix/2868840/Saves/profile*/saves/current_run*.save"),
+            SaveSource::OnlineFix,
+        ));
+        patterns.push((
+            format!("{home}/.wine/drive_c/users/Public/Documents/OnlineFix/2868840/Saves/profile*/saves/current_run*.save"),
+            SaveSource::OnlineFix,
         ));
     }
 
